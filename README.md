@@ -14,7 +14,7 @@ TTVision provides two primary capabilities:
 
 
 
-Ready-to-download builds are available on the [Releases page](https://github.com/azoreofinom/TTApp/releases). Download the build for your operating system and extract the entire package before running it. FFmpeg and FFprobe are included; you do not need to install them separately.
+Ready-to-download builds are available on the [Releases page](https://github.com/azoreofinom/TTApp/releases). Download the build for your operating system and extract the entire package before running it. 
 
 To edit videos from source in the terminal, use Python 3.12 in a fresh virtual environment and run these commands from the project root:
 
@@ -28,15 +28,6 @@ python src/edit_video.py "path/to/video.mp4" --preset fast --encoder auto
 ```
 
 Use `--output "path/to/edited.mp4"` to choose a destination; otherwise, the edited video is saved beside the input. The setup command downloads the bundled media tools for your platform.
-
-Editing uses sequential clips to keep memory usage bounded. The GUI offers
-Hardware (default) and Software (CPU) encoding. Hardware automatically
-tests NVIDIA NVENC, AMD AMF, and Intel Quick
-Sync, then falls back to CPU encoding. A hardware failure during rendering
-restarts all clips on CPU. The command line also accepts `--encoder` with
-`auto`, `cpu`, `nvidia`, `amd`, or `intel`. Hardware encoding
-requires a supported GPU and compatible graphics driver; CUDA and GPU PyTorch
-are not required. Decoding and video analysis remain on CPU.
 
 The editing presets range from `ultrafast` to `veryslow`: `ultrafast`,
 `superfast`, `veryfast`, `faster`, `fast`, `medium`, `slow`, `slower`, and
