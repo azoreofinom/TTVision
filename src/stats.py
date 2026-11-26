@@ -1,5 +1,4 @@
 import pandas as pd
-import cv2
 
 
 # Bucket rally lengths (e.g., 1-3, 4-6, 7+)
@@ -42,8 +41,13 @@ def bucket_serves_horizontal(serve_pos):
 class Stats:
     def __init__(self,points):
         df = pd.DataFrame(points)
+        if df.empty:
+            df = df.reindex(columns=[
+                "rally_length", "serve_bounce", "frame_start", "server",
+                "winner", "bounces", "winning_bounce",
+            ])
         df["rally_category"] = df["rally_length"].apply(bucket_rally)
-        df["serve_length"] = df["serve_bounce"].apply(bucket_serves)
+        df["serve_length"] = df["serve_bounce"].apply(bucket_serves_horizontal)
         self.df = df
     
 
@@ -78,7 +82,7 @@ class Stats:
 
     def get_summary_statistics(self):
         # Basic stats per player
-        players = self.df["server"].unique()
+        players = ("Left", "Right")
 
         summary_stats = {}
 
@@ -95,7 +99,10 @@ class Stats:
                 (self.df["server"] != player) & (self.df["winner"] == player)
             ].shape[0]
             rally_lengths = self.df[self.df["winner"] == player]["rally_length"]
-            winning_bounces = self.df[self.df["winner"] == player]["bounces"].str[-1].tolist()
+            winning_bounces = [
+                bounces[-1] for bounces in self.df[self.df["winner"] == player]["bounces"]
+                if len(bounces) > 0
+            ]
 
             
 
@@ -103,8 +110,10 @@ class Stats:
                 "Points Won": total_points_won,
                 "Points won on own serve": points_won_on_serve,
                 "Points won on opponent serve": points_won_on_opponent_serve,
-                "Most consecutive won":streaks[player],
-                "Receive Win %": points_won_on_opponent_serve / total_opponent_serves * 100,
+                "Most consecutive won":streaks.get(player, 0),
+                "Receive Win %": points_won_on_opponent_serve / total_opponent_serves * 100
+                if total_opponent_serves > 0
+                else 0,
                 "Serve Win %": points_won_on_serve / total_serves * 100
                 if total_serves > 0
                 else 0,
@@ -115,22 +124,6 @@ class Stats:
             }
             print(player)
             print(summary_stats[player])
-
-        self.df["rally_category"] = self.df["rally_length"].apply(bucket_rally)
-
-        self.df["serve_length"] = self.df["serve_bounce"].apply(bucket_serves)
-
-        
-
-        # Group by rally category and winner
-        rally_stats = self.df.groupby(["winner", "rally_category"]).size().unstack(fill_value=0)
-
-        # Total points per rally category
-        total_per_category = self.df.groupby(["rally_category"]).size()
-
-        # Win rate per player per category
-        winrate_by_rally = rally_stats.div(total_per_category, axis=1)
-
 
         print(summary_stats)
 
