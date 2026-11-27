@@ -250,6 +250,17 @@ class StatsGUI:
         self.tk_image = ImageTk.PhotoImage(self.pil_image, master=self.root)
         self.image_label.config(image=self.tk_image, text="")
 
+    def clear_stats(self):
+        """Clear the previous analysis results and displayed winning bounces."""
+        self.game_metadata = None
+        self.game_summary = None
+        self.stats_object = None
+        for labels in (self.left_stats, self.right_stats):
+            for label in labels.values():
+                label.config(text="--")
+        if os.path.exists(self.default_image_path):
+            self.load_image(self.default_image_path)
+
     def analyze_video(self):
         """Perform analysis on the currently loaded image."""
         print("Analyzing video...")  # replace with your actual logic
@@ -257,6 +268,7 @@ class StatsGUI:
             self.stop_event = threading.Event()
             self.worker_thread = threading.Thread(target=analyze_video.main,args=(self.video_path,self.stop_event,self.metadata_queue,self.warning_queue,self.progress_callback),daemon=True)
             self.worker_thread.start()
+            self.clear_stats()
             self.edit_btn.config(state='disabled')
             self.analyze_btn.config(state='disabled')
             self.cancel_btn.config(state='normal')
